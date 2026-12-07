@@ -64,6 +64,50 @@
       z-index: 10;
     }
 
+    .intro[hidden] { display: none; }
+
+    .startup-gate {
+      position: relative;
+      display: grid;
+      justify-items: center;
+      width: min(84vw, 400px);
+    }
+
+    .startup-gate__button {
+      display: block;
+      width: 100%;
+      min-height: 44px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: #fff;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .startup-gate__button:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 4px;
+    }
+
+    .startup-gate__button img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 60vh;
+      object-fit: contain;
+    }
+
+    .startup-gate__notice {
+      position: absolute;
+      top: 100%;
+      width: 100%;
+      margin: 8px 0 0;
+      color: #fff;
+      font-size: 0.95rem;
+      text-align: center;
+    }
+
     .logo-wrap {
       position: relative;
       z-index: 2;
@@ -411,8 +455,17 @@
   </style>
 </head>
 <body>
+  <section class="intro" id="startupScreen" aria-label="ゲームを始める">
+    <div class="startup-gate">
+      <button class="startup-gate__button" id="startupButton" type="button" aria-describedby="startupNotice">
+        <img src="./assets/hajimeru.webp" alt="始める" width="2048" height="682" draggable="false" />
+      </button>
+      <p class="startup-gate__notice" id="startupNotice">このゲームでは音が出ます。</p>
+    </div>
+  </section>
+
   <!-- Intro -->
-  <section class="intro" id="intro" aria-label="TKY Dungeon スプラッシュ画面">
+  <section class="intro" id="intro" aria-label="TKY Dungeon スプラッシュ画面" hidden>
     <div class="logo-wrap">
       <img
         class="intro__logo"
@@ -663,18 +716,6 @@
     });
     renderTodaysMistakes();
 
-    // アイコンのフェードイン（2秒）より少し前からタイトル曲を開始する。
-    setTimeout(() => {
-      const resumeTitleMusic = () => {
-        titleMusic.play().catch(() => {});
-      };
-      titleMusic.play().catch(() => {
-        // 自動再生が禁止されたブラウザーでは、最初の操作時に開始する。
-        addEventListener("pointerdown", resumeTitleMusic, { once: true });
-        addEventListener("keydown", resumeTitleMusic, { once: true });
-      });
-    }, 1500);
-
     const playButton = document.getElementById("playButton");
     const subjectSelect = document.getElementById("subjectSelect");
     const subjectCancel = document.getElementById("subjectCancel");
@@ -912,38 +953,45 @@
         }
       };
     }
-    const smoke = createSmoke();
+    const startupScreen = document.getElementById("startupScreen");
+    document.getElementById("startupButton").addEventListener("click", () => {
+      titleMusic.play().catch(() => {});
+      startupScreen.hidden = true;
+      intro.hidden = false;
+      const smoke = createSmoke();
 
-    // 0〜2秒: 真っ黒
-    // 2〜3.5秒: ロゴフェードイン
-    setTimeout(() => {
-      intro.classList.add("logo-visible");
-    }, 2000);
+      // 0〜2秒: 真っ黒
+      // 2〜3.5秒: ロゴフェードイン
+      setTimeout(() => {
+        intro.classList.add("logo-visible");
+      }, 2000);
 
-    // 3.5秒〜: 白い煙を出し始める
-    setTimeout(() => {
-      document.body.classList.add("smoke-start");
-      smoke.start();
-    }, 3500);
+      // 3.5秒〜: 白い煙を出し始める
+      setTimeout(() => {
+        document.body.classList.add("smoke-start");
+        smoke.start();
+      }, 3500);
 
-    // 霧を完全に不透明にしてから、背後の画面を交換する。
-    setTimeout(() => document.body.classList.add("fog-cover"), 6200);
-    setTimeout(() => {
-      document.body.classList.add("fog-switched");
-      mainScreen.classList.add("visible");
-      intro.style.display = "none";
-    }, 7100);
-    setTimeout(() => {
-      document.body.classList.add("fog-clear");
-      smoke.clear();
-    }, 7500);
-    setTimeout(() => {
-      document.querySelector(".smoke-layer").style.display = "none";
-      smoke.stop();
-      window.titleBackground?.start();
-      mainScreen.classList.add("play-ready");
-      mainScreen.inert = false;
-    }, 10800);
+      // 霧を完全に不透明にしてから、背後の画面を交換する。
+      setTimeout(() => document.body.classList.add("fog-cover"), 6200);
+      setTimeout(() => {
+        document.body.classList.add("fog-switched");
+        mainScreen.classList.add("visible");
+        intro.hidden = true;
+      }, 7100);
+      setTimeout(() => {
+        document.body.classList.add("fog-clear");
+        smoke.clear();
+      }, 7500);
+      setTimeout(() => {
+        document.querySelector(".smoke-layer").style.display = "none";
+        smoke.stop();
+        window.titleBackground?.start();
+        mainScreen.classList.add("play-ready");
+        mainScreen.inert = false;
+        playButton.focus({ preventScroll: true });
+      }, 10800);
+    }, { once: true });
   </script>
 </body>
 </html>
