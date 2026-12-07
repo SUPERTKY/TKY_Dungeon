@@ -332,8 +332,8 @@
 .applied-mentor button, .mentor-dialog button { padding: 10px 16px; border: 2px solid #c393ec; border-radius: 8px; color: #f5e9ff; background: #41235f; font: inherit; cursor: pointer; }
 .mentor-dialog button {
   border: 10px solid transparent;
-  border-image: url('./assets/frame2.png') 145 fill / 10px / 0 stretch;
-  background: #291908;
+  border-image: url('./assets/frame2.png') 145 / 10px / 0 stretch;
+  background: transparent;
   color: #fff4d1;
 }
 .mentor-dialog { width: min(620px, calc(100vw - 32px)); max-height: 85dvh; overflow-y: auto; border: 22px solid transparent; border-image: url('./assets/frame.png') 280 fill / 22px / 0 stretch; padding: clamp(8px, 3vw, 22px); background: #191225; color: #f5e9ff; }
