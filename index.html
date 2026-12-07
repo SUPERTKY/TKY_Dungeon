@@ -7,7 +7,7 @@
   <title>TKY Dungeon</title>
   <link rel="icon" href="./TKYDUNGEON_Icon.ico" />
 
-  <link rel="stylesheet" href="./battle.css?v=applied1" />
+  <link rel="stylesheet" href="./battle.css?v=mobile-polish1" />
   <style>
     :root {
       color-scheme: dark;
@@ -337,7 +337,6 @@
     .subject-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
     .subject-button,.subject-cancel { min-height: 58px; border: 2px solid #bb8a45; border-radius: 7px; color: #fff4d1; background: linear-gradient(#35475b,#152334); font: inherit; font-weight: 700; cursor: pointer; box-shadow: inset 0 0 0 2px #0a1019,0 4px 8px #0008; transition: transform 140ms ease,filter 140ms ease; }
     .subject-button--applied, .subject-button--applied small { color: #d6a0ff; }
-    .applied-mentor-option { display: block; margin-top: 16px; color: #e2c0ff; }
     .subject-button:hover,.subject-button:focus-visible { transform: translateY(-2px); filter: brightness(1.25); outline: 3px solid #ffe09a; outline-offset: 2px; }
     .subject-button:active { transform: translateY(1px); }
     .subject-button small { display: block; margin-top: 3px; color: #b9c8d9; font-weight: 400; }
@@ -465,7 +464,6 @@
         <button class="subject-button" type="button" data-subject="science">理科<small>自然と実験のダンジョン</small></button>
         <button class="subject-button subject-button--applied" type="button" data-subject="applied">応用<small>数学の応用問題・グラフ</small></button>
       </div>
-      <label class="applied-mentor-option"><input type="checkbox" id="appliedMentorEnabled" checked /> 応用：師匠と一緒に挑戦する</label>
       <button class="subject-cancel" id="subjectCancel" type="button">もどる</button>
     </div>
   </section>
@@ -547,15 +545,15 @@
   <audio id="enemyDamageSound" src="./assets/sword.mp3" preload="auto"></audio>
   <audio id="winSound" src="./assets/win.mp3" preload="none"></audio>
   <audio id="bossWinSound" src="./assets/BOSSwin.mp3" preload="none"></audio>
-  <audio id="gameOverSound" src="./assets/game_over.mp3" preload="auto"></audio>
-  <audio id="completeSound" src="./assets/Complete.mp3" preload="auto"></audio>
+  <audio id="gameOverSound" src="./assets/game_over.mp3" preload="none"></audio>
+  <audio id="completeSound" src="./assets/Complete.mp3" preload="none"></audio>
   <audio id="missSound" src="./assets/MISS.mp3" preload="none"></audio>
   <audio id="battleStartSound" src="./assets/start.mp3" preload="auto"></audio>
-  <audio id="battleMusic" src="./assets/battle1.mp3" preload="auto" loop></audio>
+  <audio id="battleMusic" preload="auto" loop></audio>
   <script src="./applied-dungeon.js?v=applied1"></script>
-  <script src="./battle.js?v=applied1"></script>
+  <script src="./battle.js?v=mobile-polish1"></script>
 
-  <script src="./title-background.js?v=20261015-light1"></script>
+  <script src="./title-background.js?v=mobile-polish1"></script>
   <script>
     const intro = document.getElementById("intro");
     const mainScreen = document.getElementById("mainScreen");
@@ -726,7 +724,7 @@
       requestAnimationFrame(() => transition.classList.add("is-dark"));
       await new Promise(resolve => setTimeout(resolve, fadeDuration));
 
-      const started = await window.dungeonBattle.startDungeon(button.dataset.subject, { countdownDelayMs: fadeDuration + 120, mentorEnabled: document.getElementById("appliedMentorEnabled").checked });
+      const started = await window.dungeonBattle.startDungeon(button.dataset.subject, { countdownDelayMs: fadeDuration + 120 });
       if (!started) {
         transition.classList.remove("is-dark", "active");
         titleMusic.play().catch(() => {});
@@ -745,18 +743,23 @@
     function createSmoke() {
       const canvas = document.getElementById("smokeCanvas");
       const layer = canvas.parentElement;
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        return { start() {}, clear() {}, stop() {} };
-      }
-      const gl = canvas.getContext("webgl", {
-        alpha: true, premultipliedAlpha: false, antialias: false,
-        depth: false, stencil: false, powerPreference: "low-power"
-      });
       const fallback = () => {
         layer.classList.add("fallback");
         canvas.hidden = true;
         return { start() {}, clear() {}, stop() {} };
       };
+      if (matchMedia("(pointer: coarse), (prefers-reduced-motion: reduce)").matches) {
+        return fallback();
+      }
+      let gl;
+      try {
+        gl = canvas.getContext("webgl", {
+          alpha: true, premultipliedAlpha: false, antialias: false,
+          depth: false, stencil: false, powerPreference: "low-power"
+        });
+      } catch {
+        return fallback();
+      }
       if (!gl) return fallback();
 
       function compile(type, source) {
@@ -886,12 +889,17 @@
       }
       canvas.addEventListener("webglcontextlost", (event) => {
         event.preventDefault();
+        stopped = true;
         cancelAnimationFrame(frame);
-        layer.classList.add("fallback");
-        canvas.hidden = true;
+        removeEventListener("resize", resize);
+        fallback();
       });
       return {
-        start() { started = performance.now(); frame = requestAnimationFrame(draw); },
+        start() {
+          if (stopped) return;
+          started = performance.now();
+          frame = requestAnimationFrame(draw);
+        },
         clear() { clearingStarted = performance.now(); },
         stop() {
           stopped = true;
@@ -923,7 +931,6 @@
     setTimeout(() => {
       document.body.classList.add("fog-switched");
       mainScreen.classList.add("visible");
-      window.titleBackground?.start();
       intro.style.display = "none";
     }, 7100);
     setTimeout(() => {
@@ -933,6 +940,7 @@
     setTimeout(() => {
       document.querySelector(".smoke-layer").style.display = "none";
       smoke.stop();
+      window.titleBackground?.start();
       mainScreen.classList.add("play-ready");
       mainScreen.inert = false;
     }, 10800);

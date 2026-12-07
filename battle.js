@@ -433,7 +433,8 @@
       feedback.textContent = `${attacks * stage.damage} ダメージを受けた！`;
       if (state.playerHp === 0) { finish(false); return; }
     }
-    countdown.textContent = `次の攻撃まで ${Math.ceil(state.remainingMs / 1000)}秒`;
+    const attackTime = `次の攻撃まで ${Math.ceil(state.remainingMs / 1000)}秒`;
+    if (countdown.textContent !== attackTime) countdown.textContent = attackTime;
   }
   const wait = duration => new Promise(resolve => setTimeout(resolve, duration));
   async function beginCountdown(delayMs = 0) {
