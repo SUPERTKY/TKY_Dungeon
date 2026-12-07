@@ -1,6 +1,7 @@
 /* Fixed source image + transparent effects. Coordinates use the original 1672×941 pixels. */
 (() => {
   "use strict";
+  const touchScreen = matchMedia("(pointer: coarse)").matches;
   const settings = {
     enabled: true,
     speed: 1,
@@ -10,9 +11,9 @@
     sunbeams: { enabled: true, intensity: 0.065 },
     motes: { enabled: true, intensity: 0.55, count: 7 },
     debugMasks: false,
-    maxDpr: 1.5,
-    maxPixels: 2073600,
-    fps: 30
+    maxDpr: touchScreen ? 1 : 1.5,
+    maxPixels: touchScreen ? 921600 : 2073600,
+    fps: touchScreen ? 24 : 30
   };
   const screen = document.getElementById("mainScreen");
   const canvas = document.getElementById("titleEffects");
@@ -235,7 +236,13 @@
   function render(t) {
     clear();
     ctx.setTransform(dpr * view.scale, 0, 0, dpr * view.scale, dpr * view.x, dpr * view.y);
-    for (const tile of tiles) paintWater(tile, t);
+    for (const tile of tiles) {
+      const left = tile.x * view.scale + view.x;
+      const right = left + tile.w * view.scale;
+      const top = tile.y * view.scale + view.y;
+      const bottom = top + tile.h * view.scale;
+      if (right > 0 && left < width && bottom > 0 && top < height) paintWater(tile, t);
+    }
     paintLights(t);
     paintMotes(t);
     if (settings.debugMasks) {
@@ -250,7 +257,11 @@
     if (!canRun()) { last = null; canvas.style.visibility = "hidden"; clear(); return; }
     if (last !== null) time += Math.max(0, (now - last) / 1000) * clamp(settings.speed, 0, 4);
     last = now;
-    if (now - lastPaint >= 1000 / Math.max(1, settings.fps)) { render(time); lastPaint = now; }
+    const interval = 1000 / Math.max(1, settings.fps);
+    if (now - lastPaint >= interval) {
+      render(time);
+      lastPaint = Number.isFinite(lastPaint) ? now - (now - lastPaint) % interval : now;
+    }
     frame = requestAnimationFrame(tick);
   }
   function sync() {

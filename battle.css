@@ -1,7 +1,7 @@
 .battle-screen[hidden] { display: none; }
 .battle-screen {
   position: fixed; inset: 0; z-index: 40;
-  height: 100dvh;
+  height: 100vh; height: 100dvh;
   display: grid; grid-template-rows: auto minmax(120px, 1fr) auto;
   gap: 12px; padding: max(18px, env(safe-area-inset-top)) 20px max(18px, env(safe-area-inset-bottom));
   overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; color: #f5f1df;
@@ -45,6 +45,10 @@
 .complete-screen__return:hover,
 .complete-screen__return:focus-visible { transform: translateY(-3px) scale(1.04); filter: drop-shadow(0 0 13px #ffe27c); }
 .complete-screen__return:active { transform: translateY(2px) scale(.97); }
+.battle-screen:has(> .battle-countdown:not([hidden])) {
+  overflow-y: hidden;
+  touch-action: pan-x pinch-zoom;
+}
 .battle-countdown {
   position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; pointer-events: none;
   background: radial-gradient(circle, rgba(0, 0, 0, .48), rgba(0, 0, 0, .84));
@@ -326,7 +330,13 @@
 .applied-mentor { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin: 10px 0; }
 .applied-mentor img { width: 64px; height: 76px; object-fit: contain; }
 .applied-mentor button, .mentor-dialog button { padding: 10px 16px; border: 2px solid #c393ec; border-radius: 8px; color: #f5e9ff; background: #41235f; font: inherit; cursor: pointer; }
-.mentor-dialog { width: min(620px, calc(100vw - 32px)); max-height: 85dvh; overflow-y: auto; padding: 22px; border: 2px solid #c393ec; border-radius: 12px; background: #191225; color: #f5e9ff; }
+.mentor-dialog button {
+  border: 10px solid transparent;
+  border-image: url('./assets/frame2.png') 145 fill / 10px / 0 stretch;
+  background: #291908;
+  color: #fff4d1;
+}
+.mentor-dialog { width: min(620px, calc(100vw - 32px)); max-height: 85dvh; overflow-y: auto; border: 22px solid transparent; border-image: url('./assets/frame.png') 280 fill / 22px / 0 stretch; padding: clamp(8px, 3vw, 22px); background: #191225; color: #f5e9ff; }
 .mentor-dialog::backdrop { background: #000b; }
 .mentor-dialog h2 { margin-top: 0; color: #d6a0ff; }
 .mentor-dialog__portrait { float: left; width: 96px; height: 125px; margin: 0 18px 12px 0; object-fit: contain; }
